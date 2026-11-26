@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDFzin — Remover senha de PDF</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d93829'/%3E%3Cpath d='M10 14v-2a6 6 0 0 1 11.4-2.6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='8' y='14' width='16' height='12' rx='3' fill='%23fff'/%3E%3Ccircle cx='16' cy='20' r='1.7' fill='%23d93829'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card" aria-label="Remover senha de PDF">
+        <header class="card-header">
+          <div class="brand">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2.5" />
+                <path d="M8 11V7a4 4 0 0 1 7.6-1.7" />
+                <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <h1>PDFzin</h1>
+          </div>
+          <p class="subtitle">Remova a senha de um PDF de forma simples e rápida.</p>
+        </header>
+
+        <div class="card-body">
+          <!-- Estado inicial: seleção / drag-and-drop -->
+          <div id="dropzone-area">
+            <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+              <input
+                id="file-input"
+                class="sr-only"
+                type="file"
+                accept=".pdf,application/pdf"
+              />
+              <span class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+                  <path d="M14 2v5h5" />
+                  <path d="M12 18v-6" />
+                  <path d="m9.5 14.5 2.5-2.5 2.5 2.5" />
+                </svg>
+              </span>
+              <span class="dropzone-title">Arraste o PDF aqui ou clique para selecionar</span>
+              <span class="dropzone-hint">Apenas arquivos .pdf</span>
+            </label>
+          </div>
+
+          <!-- Pílula do arquivo selecionado -->
+          <div id="file-pill" class="file-pill" hidden>
+            <div class="file-meta">
+              <span class="file-badge" aria-hidden="true">PDF</span>
+              <div class="file-details">
+                <span id="file-name" class="file-name"></span>
+                <span id="file-size" class="file-size"></span>
+              </div>
+            </div>
+            <button id="change-file-btn" class="link-btn" type="button">Trocar</button>
+          </div>
+
+          <!-- Alerta de erro geral ou de senha -->
+          <div id="error-alert" class="alert alert-error" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span id="error-text"></span>
+          </div>
+
+          <!-- Analisando arquivo -->
+          <div id="inspecting-panel" class="status-panel" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Analisando arquivo...</span>
+          </div>
+
+          <!-- Formulário de senha -->
+          <form id="password-form" class="password-form" hidden novalidate>
+            <div class="field-group">
+              <label class="field-label" for="pdf-password">Senha do PDF</label>
+              <div class="password-wrapper">
+                <input
+                  id="pdf-password"
+                  class="text-input"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="Digite a senha atual"
+                  required
+                />
+                <button
+                  id="toggle-password-btn"
+                  class="icon-btn"
+                  type="button"
+                  aria-label="Mostrar senha"
+                  aria-pressed="false"
+                >
+                  <svg id="eye-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg id="eye-closed-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                    <path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-4.1 5.1" />
+                    <path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 8 10 8a9.8 9.8 0 0 0 5.4-1.6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button id="unlock-btn" class="primary-btn" type="submit">
+              <span id="unlock-spinner" class="spinner spinner-light" aria-hidden="true" hidden></span>
+              <span id="unlock-btn-label">Remover senha</span>
+            </button>
+          </form>
+
+          <!-- Proteção apenas de permissões (owner password) -->
+          <div id="owner-only-panel" class="info-stack" hidden>
+            <div class="alert alert-info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" />
+              </svg>
+              <span>Este PDF possui proteção de permissões e pode ser desbloqueado sem senha.</span>
+            </div>
+            <button id="owner-unlock-btn" class="primary-btn" type="button">
+              <span id="owner-unlock-spinner" class="spinner spinner-light" aria-hidden="true" hidden></span>
+              <span id="owner-unlock-label">Remover proteção</span>
+            </button>
+          </div>
+
+          <!-- PDF já sem senha -->
+          <div id="unencrypted-panel" class="info-stack" hidden>
+            <div class="alert alert-info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Este PDF não possui senha.</span>
+            </div>
+            <button id="unencrypted-reset-btn" class="secondary-btn" type="button">
+              Escolher outro PDF
+            </button>
+          </div>
+
+          <!-- Sucesso -->
+          <div id="success-panel" class="success-panel" hidden>
+            <div class="success-banner">
+              <span class="success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8.5 12.5 2.4 2.4 4.8-5.2" />
+                </svg>
+              </span>
+              <div class="success-text">
+                <strong>Senha removida com sucesso!</strong>
+                <span id="output-meta" class="output-meta"></span>
+              </div>
+            </div>
+
+            <div class="action-stack">
+              <a id="download-link" class="primary-btn" download>
+                Baixar PDF sem senha
+              </a>
+              <button id="another-file-btn" class="secondary-btn" type="button">
+                Desbloquear outro PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span>100% local: seu PDF e sua senha nunca saem do seu navegador.</span>
+        </footer>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
